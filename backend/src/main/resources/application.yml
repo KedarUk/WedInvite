@@ -1,0 +1,90 @@
+spring:
+  application:
+    name: wedinvite-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/wedinvite}
+    username: ${DB_USERNAME:wedinvite_app}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+server:
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+  api-docs:
+    path: /v3/api-docs
+wedinvite:
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password-hash: ${ADMIN_PASSWORD_HASH:}
+    jwt-secret: ${ADMIN_JWT_SECRET:}
+    token-ttl-minutes: ${ADMIN_TOKEN_TTL_MINUTES:30}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  wedding:
+    bride-name: ${WEDDING_BRIDE_NAME:Bride}
+    groom-name: ${WEDDING_GROOM_NAME:Groom}
+    date: ${WEDDING_DATE:2099-01-02T10:30:00+05:30}
+    venue-name: ${WEDDING_VENUE_NAME:Venue name}
+    venue-address: ${WEDDING_VENUE_ADDRESS:Venue address}
+    city: ${WEDDING_CITY:City, State}
+    welcome-message: ${WEDDING_WELCOME_MESSAGE:This invitation template is ready for your details.}
+    welcome-message-mr: ${WEDDING_WELCOME_MESSAGE_MR:या आमंत्रण साच्यात आपले तपशील भरा.}
+    music-url: ${WEDDING_MUSIC_URL:}
+    bride-family: ${WEDDING_BRIDE_FAMILY:Bride family}
+    groom-family: ${WEDDING_GROOM_FAMILY:Groom family}
+    bride-intro: ${WEDDING_BRIDE_INTRO:Add a short introduction here.}
+    groom-intro: ${WEDDING_GROOM_INTRO:Add a short introduction here.}
+    bride-intro-mr: ${WEDDING_BRIDE_INTRO_MR:येथे थोडक्यात परिचय लिहा.}
+    groom-intro-mr: ${WEDDING_GROOM_INTRO_MR:येथे थोडक्यात परिचय लिहा.}
+    cover-photo-url: ${WEDDING_COVER_PHOTO_URL:https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=90}
+    bride-photo-url: ${WEDDING_BRIDE_PHOTO_URL:https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=900&q=85}
+    groom-photo-url: ${WEDDING_GROOM_PHOTO_URL:https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=85}
+    story:
+      - year: "20XX"
+        title: First memory
+        description: Add a short story here.
+      - year: "20XX"
+        title: A favourite moment
+        description: Add a short story here.
+      - year: "20XX"
+        title: A new chapter
+        description: Add a short story here.
+    gallery:
+      - https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85
+      - https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1000&q=85
+      - https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=85
+      - https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=1000&q=85

@@ -1,0 +1,52 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+springdoc:
+  swagger-ui:
+    enabled: false
+  api-docs:
+    enabled: false
+wedinvite:
+  admin:
+    username: ${ADMIN_USERNAME}
+    password-hash: ${ADMIN_PASSWORD_HASH}
+    jwt-secret: ${ADMIN_JWT_SECRET}
+    token-ttl-minutes: ${ADMIN_TOKEN_TTL_MINUTES:15}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  wedding:
+    bride-name: ${WEDDING_BRIDE_NAME}
+    groom-name: ${WEDDING_GROOM_NAME}
+    date: ${WEDDING_DATE}
+    venue-name: ${WEDDING_VENUE_NAME}
+    venue-address: ${WEDDING_VENUE_ADDRESS}
+    city: ${WEDDING_CITY}
+    welcome-message: ${WEDDING_WELCOME_MESSAGE}
+    welcome-message-mr: ${WEDDING_WELCOME_MESSAGE_MR:}
+    music-url: ${WEDDING_MUSIC_URL:}
+    bride-family: ${WEDDING_BRIDE_FAMILY}
+    groom-family: ${WEDDING_GROOM_FAMILY}
+    bride-intro: ${WEDDING_BRIDE_INTRO}
+    groom-intro: ${WEDDING_GROOM_INTRO}
+    bride-intro-mr: ${WEDDING_BRIDE_INTRO_MR:}
+    groom-intro-mr: ${WEDDING_GROOM_INTRO_MR:}
+logging:
+  level:
+    root: INFO
+    com.wedinvite: INFO

@@ -1,6 +1,6 @@
 # WedInvite
 
-WedInvite is a configurable, bilingual wedding invitation and RSVP application built as a full-stack portfolio project. The starter data is fictional; replace it through the frontend content configuration and backend wedding settings before using it for a real event.
+WedInvite is a configurable, bilingual wedding invitation and RSVP application built as a full-stack portfolio project. The starter data uses generic placeholders; replace it through the frontend content configuration and backend wedding settings before using it for a real event.
 
 ## Architecture
 
@@ -79,4 +79,3 @@ The browser suite expects the frontend and backend to be running with the local 
 - Replace all fictional copy, dates, addresses, and placeholder photography before publishing.
 
 This repository intentionally does not provision cloud resources or implement deployment pipelines. The infrastructure folders are reserved for hands-on DevOps learning.
-

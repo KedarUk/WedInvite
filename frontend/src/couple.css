@@ -1,0 +1,12 @@
+.couple-section { background: #fffaf3; }
+.couple-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 350px)); justify-content: center; gap: 28px; }
+.couple-card { background: #f5eadb; padding: 14px 14px 24px; text-align: center; }
+.couple-photo { height: 340px; background-position: center; background-size: cover; }
+.bride-photo { background-image: url('https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=900&q=85'); }
+.groom-photo { background-image: url('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=85'); }
+.couple-card > .section-kicker { margin: 22px 0 8px; }
+.couple-card h3 { color: var(--maroon); font: 500 28px var(--serif); margin: 0 0 8px; }
+.couple-card > p:not(.section-kicker) { color: var(--muted); font-size: 11px; line-height: 1.7; max-width: 260px; margin: 0 auto 15px; }
+.couple-card small { color: #907d6a; font-size: 8px; letter-spacing: .15em; }
+.share-whatsapp { margin: 0 0 0 8px; border-color: rgba(255,255,255,.7); color: #fff8ee; }
+@media (max-width: 650px) { .couple-grid { grid-template-columns: minmax(0, 420px); } .couple-photo { height: 330px; } .share-whatsapp { margin: 9px 0 0; } }
