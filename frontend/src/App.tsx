@@ -95,6 +95,9 @@ function PublicApp() {
   const audioRef = useRef<HTMLAudioElement>(null)
   const t = copy[language]
   useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
+  useEffect(() => {
     let alive = true
     Promise.all([api.wedding(), api.events(), api.wishes()]).then(([w, e, approved]) => { if (alive) { setWedding(w); setEvents(e); setWishes(approved); setApiOffline(false) } }).catch(() => { if (alive) setApiOffline(true) })
     return () => { alive = false }
