@@ -43,3 +43,16 @@ Validation failures return `400` with a message and field errors. Missing resour
   "eventsAttending": [3, 4]
 }
 ```
+
+`guestName` and `phone` are required. `email` and `message` are optional, but a supplied email must be valid. A guest who accepts must select a party size from 1 to 10; a declined RSVP must use `partySize: 0` and an empty `eventsAttending` list. Every selected event ID must exist. Names are limited to 100 characters, phone numbers to 7–30 allowed characters, and messages to 500 characters.
+
+## Example wish
+
+```json
+{
+  "guestName": "Test Guest",
+  "message": "Wishing you both a lifetime of happiness."
+}
+```
+
+Both wish fields are required. The guest name is limited to 100 characters and the message to 500 characters. New wishes remain hidden until an administrator approves them.
