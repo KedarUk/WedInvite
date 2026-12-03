@@ -30,6 +30,26 @@ Send `Authorization: Bearer <token>` from the login response.
 
 Validation failures return `400` with a message and field errors. Missing resources return `404`, invalid login returns `401`, missing admin authorization returns `401`/`403`, and rate-limited submissions return `429`.
 
+## Example admin login
+
+Send the configured admin credentials to the public login route. Keep the real password in your local environment; do not add it to source control.
+
+```sh
+curl -X POST http://localhost:8080/api/v1/admin/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"YOUR_ADMIN_USERNAME","password":"YOUR_ADMIN_PASSWORD"}'
+```
+
+The response contains a short-lived token:
+
+```json
+{
+  "token": "<short-lived-token>"
+}
+```
+
+Use that value on admin requests with `Authorization: Bearer <token>`.
+
 ## Example RSVP
 
 ```json
