@@ -29,6 +29,8 @@ The frontend and backend run independently. Public guests can view event details
 
 ## Local setup
 
+Open the repository root in VS Code. Use two integrated terminals so the frontend and API can run at the same time.
+
 1. Create a local PostgreSQL database and user, or point the backend at an existing development database.
 2. Copy `backend/.env.example` to `backend/.env` and set the database connection and admin credentials. The helper scripts load this file for the current process; Spring does not read `.env` files automatically. Generate a BCrypt password hash with Spring's `BCryptPasswordEncoder` (the backend exposes no default admin password).
 3. In one terminal, start the API from the repository root:
@@ -45,6 +47,8 @@ The frontend and backend run independently. Public guests can view event details
    ```
 
 5. Open the URL printed by Vite. The Vite development proxy forwards `/api` requests to `http://localhost:8080`.
+
+To preview the invitation UI without setting up the API, run only the frontend steps. It uses placeholder data and shows a preview-mode notice; RSVP and wish submissions require the backend.
 
 Flyway creates the schema and seeds fictional event details on first backend startup. Set `APP_PROFILE=qa` or `APP_PROFILE=prod` through Spring's profile mechanism for non-development configuration; never reuse development credentials in a deployed environment.
 
