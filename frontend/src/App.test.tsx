@@ -8,6 +8,17 @@ afterEach(() => {
 })
 
 describe('WedInvite invitation', () => {
+  it('announces mobile navigation state to assistive technology', () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('API offline')))
+    render(<App />)
+
+    const menuButton = screen.getByRole('button', { name: 'Open navigation menu' })
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+    expect(menuButton).toHaveAttribute('aria-controls', 'primary-navigation')
+    fireEvent.click(menuButton)
+    expect(screen.getByRole('button', { name: 'Close navigation menu' })).toHaveAttribute('aria-expanded', 'true')
+  })
+
   it('offers party sizes through the API limit of 10', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('API offline')))
     render(<App />)
