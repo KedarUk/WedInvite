@@ -19,6 +19,16 @@ describe('WedInvite invitation', () => {
     expect(screen.getByRole('button', { name: 'Close navigation menu' })).toHaveAttribute('aria-expanded', 'true')
   })
 
+  it('closes mobile navigation with Escape', () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('API offline')))
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }))
+    expect(screen.getByRole('button', { name: 'Close navigation menu' })).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.getByRole('button', { name: 'Open navigation menu' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('offers party sizes through the API limit of 10', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('API offline')))
     render(<App />)

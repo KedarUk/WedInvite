@@ -86,6 +86,14 @@ function PublicApp() {
   const [wishes, setWishes] = useState<Wish[]>([])
   const [apiOffline, setApiOffline] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  useEffect(() => {
+    if (!menuOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [menuOpen])
   const [rsvpState, setRsvpState] = useState('')
   const [wishState, setWishState] = useState('')
   const [attendance, setAttendance] = useState<'yes' | 'no'>('yes')
