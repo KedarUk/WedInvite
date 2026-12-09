@@ -8,6 +8,17 @@ afterEach(() => {
 })
 
 describe('WedInvite invitation', () => {
+  it('localizes mobile navigation labels when the language changes', () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('API offline')))
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('button', { name: /change language/i }))
+    const menuButton = screen.getByRole('button', { name: 'नेव्हिगेशन मेनू उघडा' })
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(menuButton)
+    expect(screen.getByRole('button', { name: 'नेव्हिगेशन मेनू बंद करा' })).toHaveAttribute('aria-expanded', 'true')
+  })
+
   it('announces mobile navigation state to assistive technology', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('API offline')))
     render(<App />)
