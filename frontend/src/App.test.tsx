@@ -8,6 +8,14 @@ afterEach(() => {
 })
 
 describe('WedInvite invitation', () => {
+  it('provides a skip link to the main invitation content', () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('API offline')))
+    render(<App />)
+
+    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute('href', '#main-content')
+    expect(document.getElementById('main-content')).toBeInTheDocument()
+  })
+
   it('localizes mobile navigation labels when the language changes', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('API offline')))
     render(<App />)
