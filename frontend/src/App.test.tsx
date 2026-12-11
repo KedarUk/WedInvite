@@ -54,6 +54,29 @@ describe('WedInvite invitation', () => {
     expect(screen.getByRole('option', { name: '10' })).toBeInTheDocument()
   })
 
+  it('prevents duplicate RSVP submissions while a request is pending', async () => {
+    let resolvePost!: (response: Response) => void
+    const pendingPost = new Promise<Response>(resolve => { resolvePost = resolve })
+    const fetchMock = vi.fn<typeof fetch>((_input, init) => init?.method === 'POST' ? pendingPost : Promise.reject(new Error('API offline')))
+    vi.stubGlobal('fetch', fetchMock)
+    render(<App />)
+
+    fireEvent.change(screen.getAllByLabelText('Your name')[0], { target: { value: 'Test Guest' } })
+    fireEvent.change(screen.getByLabelText('Mobile number'), { target: { value: '0000000000' } })
+    const submitButton = screen.getByRole('button', { name: /send rsvp/i })
+    fireEvent.click(submitButton)
+    expect(submitButton).toBeDisabled()
+
+    const form = submitButton.closest('form')
+    expect(form).not.toBeNull()
+    fireEvent.submit(form!)
+    expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1)
+
+    resolvePost({ ok: true, status: 201, json: async () => ({ id: 2 }) } as Response)
+    await waitFor(() => expect(screen.getByText(/response has been received/i)).toBeInTheDocument())
+    expect(screen.getByRole('button', { name: /send rsvp/i })).not.toBeDisabled()
+  })
+
   it('opens the invitation and switches to Marathi', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('API offline')))
     render(<App />)
