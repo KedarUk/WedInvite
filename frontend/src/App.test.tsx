@@ -54,6 +54,28 @@ describe('WedInvite invitation', () => {
     expect(screen.getByRole('option', { name: '10' })).toBeInTheDocument()
   })
 
+  it('submits no selected events when a guest declines', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async (_input, init) => {
+      if (init?.method === 'POST') {
+        return { ok: true, status: 201, json: async () => ({ id: 1 }) } as Response
+      }
+      throw new Error('API offline')
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(<App />)
+
+    fireEvent.change(screen.getAllByLabelText('Your name')[0], { target: { value: 'Test Guest' } })
+    fireEvent.change(screen.getByLabelText('Mobile number'), { target: { value: '0000000000' } })
+    fireEvent.click(screen.getAllByRole('checkbox')[0])
+    fireEvent.click(screen.getByRole('radio', { name: /regretfully declines/i }))
+    fireEvent.click(screen.getByRole('button', { name: /send rsvp/i }))
+
+    await waitFor(() => expect(screen.getByText(/response has been received/i)).toBeInTheDocument())
+    const postCall = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
+    const submitted = JSON.parse(postCall?.[1]?.body as string)
+    expect(submitted).toMatchObject({ attending: false, partySize: 0, eventsAttending: [] })
+  })
+
   it('prevents duplicate RSVP submissions while a request is pending', async () => {
     let resolvePost!: (response: Response) => void
     const pendingPost = new Promise<Response>(resolve => { resolvePost = resolve })

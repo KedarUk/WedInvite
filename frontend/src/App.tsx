@@ -124,7 +124,7 @@ function PublicApp() {
     const formElement = e.currentTarget
     const form = new FormData(formElement)
     try {
-      await api.rsvp({ guestName: form.get('guestName'), email: form.get('email'), phone: form.get('phone'), attending: attendance === 'yes', partySize: attendance === 'yes' ? Number(form.get('partySize')) : 0, eventsAttending: selectedEvents, message: form.get('message') })
+      await api.rsvp({ guestName: form.get('guestName'), email: form.get('email'), phone: form.get('phone'), attending: attendance === 'yes', partySize: attendance === 'yes' ? Number(form.get('partySize')) : 0, eventsAttending: attendance === 'yes' ? selectedEvents : [], message: form.get('message') })
       setRsvpState('success'); formElement.reset(); setSelectedEvents([])
     } catch (error) { setRsvpState(error instanceof Error ? error.message : 'Please try again later.') }
     finally { rsvpSubmittingRef.current = false; setRsvpSubmitting(false) }
