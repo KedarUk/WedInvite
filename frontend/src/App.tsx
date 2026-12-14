@@ -68,6 +68,15 @@ function AdminApp() {
   }
   async function exportCsv() {
     if (!token) return
+    try {
+      const response = await api.exportGuests(token)
+      if (!response.ok) { setError('CSV export failed. Please try again.'); return }
+      const href = URL.createObjectURL(await response.blob()); const link = document.createElement('a'); link.href = href; link.download = 'wedinvite-rsvps.csv'; link.click(); URL.revokeObjectURL(href)
+    } catch {
+      setError('CSV export failed. Please try again.')
+    }
+  }
+  if (!token) return
     const response = await api.exportGuests(token)
     if (!response.ok) { setError('CSV export failed.'); return }
     const href = URL.createObjectURL(await response.blob()); const link = document.createElement('a'); link.href = href; link.download = 'wedinvite-rsvps.csv'; link.click(); URL.revokeObjectURL(href)

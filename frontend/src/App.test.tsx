@@ -5,6 +5,8 @@ import App from './App'
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  sessionStorage.removeItem('wedinvite-admin-token')
+  window.history.replaceState({}, '', '/')
 })
 
 describe('WedInvite invitation', () => {
@@ -120,6 +122,27 @@ describe('WedInvite invitation', () => {
     resolvePost({ ok: true, status: 201, json: async () => ({ id: 3 }) } as Response)
     await waitFor(() => expect(screen.getByText(/your wish is with us/i)).toBeInTheDocument())
     expect(screen.getByRole('button', { name: /share your wish/i })).not.toBeDisabled()
+  })
+
+  it('shows a helpful error when guest CSV export fails', async () => {
+    const fetchMock = vi.fn<typeof fetch>(input => {
+      const url = String(input)
+      if (url.endsWith('/api/v1/admin/dashboard')) {
+        return Promise.resolve({ ok: true, json: async () => ({ totalRsvps: 0, acceptedRsvps: 0, declinedRsvps: 0, expectedAttendees: 0, eventAttendance: [] }) } as Response)
+      }
+      if (url.endsWith('/api/v1/admin/wishes') || url.endsWith('/api/v1/admin/rsvps')) {
+        return Promise.resolve({ ok: true, json: async () => [] } as Response)
+      }
+      return Promise.reject(new Error('Network offline'))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    sessionStorage.setItem('wedinvite-admin-token', 'test-token')
+    window.history.replaceState({}, '', '/admin')
+    render(<App />)
+
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Guest dashboard' })).toBeInTheDocument())
+    fireEvent.click(screen.getByRole('button', { name: 'Export guest CSV' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('CSV export failed. Please try again.')
   })
 
   it('opens the invitation and switches to Marathi', async () => {
