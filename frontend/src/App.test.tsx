@@ -4,6 +4,7 @@ import App from './App'
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
   sessionStorage.removeItem('wedinvite-admin-token')
   window.history.replaceState({}, '', '/')
@@ -143,6 +144,38 @@ describe('WedInvite invitation', () => {
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Guest dashboard' })).toBeInTheDocument())
     fireEvent.click(screen.getByRole('button', { name: 'Export guest CSV' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('CSV export failed. Please try again.')
+  })
+
+  it('clears the export error when a guest CSV retry succeeds', async () => {
+    let exportAttempts = 0
+    const fetchMock = vi.fn<typeof fetch>(input => {
+      const url = String(input)
+      if (url.endsWith('/api/v1/admin/rsvps/export.csv')) {
+        if (++exportAttempts === 1) return Promise.reject(new Error('Network offline'))
+        return Promise.resolve({ ok: true, blob: async () => new Blob(['guest_name']) } as Response)
+      }
+      if (url.endsWith('/api/v1/admin/dashboard')) {
+        return Promise.resolve({ ok: true, json: async () => ({ totalRsvps: 0, acceptedRsvps: 0, declinedRsvps: 0, expectedAttendees: 0, eventAttendance: [] }) } as Response)
+      }
+      return Promise.resolve({ ok: true, json: async () => [] } as Response)
+    })
+    const createObjectURL = vi.fn(() => 'blob:guest-csv')
+    const revokeObjectURL = vi.fn()
+    vi.stubGlobal('URL', { createObjectURL, revokeObjectURL })
+    const downloadClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    vi.stubGlobal('fetch', fetchMock)
+    sessionStorage.setItem('wedinvite-admin-token', 'test-token')
+    window.history.replaceState({}, '', '/admin')
+    render(<App />)
+
+    const exportButton = await screen.findByRole('button', { name: 'Export guest CSV' })
+    fireEvent.click(exportButton)
+    expect(await screen.findByRole('alert')).toHaveTextContent('CSV export failed. Please try again.')
+    fireEvent.click(exportButton)
+    await waitFor(() => expect(downloadClick).toHaveBeenCalledOnce())
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(createObjectURL).toHaveBeenCalledOnce()
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:guest-csv')
   })
 
   it('opens the invitation and switches to Marathi', async () => {

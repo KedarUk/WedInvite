@@ -68,6 +68,7 @@ function AdminApp() {
   }
   async function exportCsv() {
     if (!token) return
+    setError('')
     try {
       const response = await api.exportGuests(token)
       if (!response.ok) { setError('CSV export failed. Please try again.'); return }
@@ -75,11 +76,6 @@ function AdminApp() {
     } catch {
       setError('CSV export failed. Please try again.')
     }
-  }
-  if (!token) return
-    const response = await api.exportGuests(token)
-    if (!response.ok) { setError('CSV export failed.'); return }
-    const href = URL.createObjectURL(await response.blob()); const link = document.createElement('a'); link.href = href; link.download = 'wedinvite-rsvps.csv'; link.click(); URL.revokeObjectURL(href)
   }
   if (!token) return <main className="admin-shell"><a href="/" className="admin-back">← Back to invitation</a><form className="admin-login" onSubmit={login}><span className="eyebrow">WEDINVITE · PRIVATE</span><h1>Welcome back</h1><p>Sign in to manage guest responses and wishes.</p><label>Username<input autoComplete="username" required value={username} onChange={e => setUsername(e.target.value)} /></label><label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label>{error && <p className="form-error" role="alert">{error}</p>}<button className="button button-maroon" type="submit">Sign in</button></form></main>
   return <main className="admin-shell"><header className="admin-header"><div><span className="eyebrow">WEDINVITE · PRIVATE</span><h1>Guest dashboard</h1></div><div className="admin-actions"><button className="button button-outline" onClick={() => void exportCsv()}>Export guest CSV</button><button className="text-button" onClick={() => { sessionStorage.removeItem('wedinvite-admin-token'); setToken(''); setDashboard(null) }}>Sign out</button></div></header>{error && <p className="form-error" role="alert">{error}</p>}{loading && <p>Loading dashboard…</p>}{dashboard && <><section className="stat-grid">{[['RSVPs', dashboard!.totalRsvps], ['Accepted RSVPs', dashboard!.acceptedRsvps], ['Declined', dashboard!.declinedRsvps], ['Expected attendees', dashboard!.expectedAttendees]].map(([name, value]) => <article className="stat-card" key={name}><span>{name}</span><strong>{value}</strong></article>)}</section><section className="admin-panel"><h2>Event attendance</h2>{dashboard!.eventAttendance.map(item => <p className="attendance-row" key={item.eventName}><span>{item.eventName}</span><strong>{item.attendees}</strong></p>)}</section><section className="admin-panel"><h2>Wedding wishes</h2>{wishes.length === 0 && <p>No wishes have been submitted yet.</p>}{wishes.map(w => <article className="admin-wish" key={w.id}><div><strong>{w.guestName}</strong><p>{w.message}</p><small>{w.approved ? 'Approved' : 'Awaiting review'}</small></div><div className="admin-actions">{!w.approved && <button className="button button-maroon" onClick={() => void moderate(w.id, true)}>Approve</button>}<button className="button button-outline" onClick={() => void moderate(w.id, false)}>{w.approved ? 'Hide' : 'Keep hidden'}</button></div></article>)}</section></>}</main>
